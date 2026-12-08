@@ -1,0 +1,7 @@
+# Logged runs, simulation results and figures are created locally by the scripts
+project2/data/
+
+# MATLAB autosave and backup files
+*.asv
+*.m~
+*.bak
