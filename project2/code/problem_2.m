@@ -10,10 +10,10 @@ t = 0:t_sample:tfin;
 N = length(t);
 
 %% Gains
-Kp = [100; 63.5; 220; 1100];
-Kd = [8; 11; 20; 45];
+Kp = [100; 25; 220; 1100];
+Kd = [8; 20; 20; 45];
 rho     = 5.0;    % robust term size [rad/s^2]
-epsilon = 0.001;  % boundary layer on ||z||
+epsilon = 0.05;   % boundary layer on ||z|| (0.001 chattered on the robot)
 
 %% Inertia mismatch (true M is 20% larger)
 M_scale = 1.2;

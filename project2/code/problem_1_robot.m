@@ -11,10 +11,12 @@ assert(isfile(sim_file), 'Run problem_1.m first.');
 src = dir(fullfile(fileparts(mfilename('fullpath')), 'problem_1.m'));
 assert(dir(sim_file).datenum >= src.datenum, ...
        'problem_1.m was edited after the last simulation: run problem_1 first.');
-S = load(sim_file, 'Kp', 'Kd');
+S = load(sim_file);
 Kp = S.Kp;
 Kd = S.Kd;
-fprintf('Using Kp = %s, Kd = %s from problem_1.m\n', mat2str(Kp', 3), mat2str(Kd', 3));
+Ki = zeros(4, 1);
+if isfield(S, 'Ki'), Ki = S.Ki; end
+fprintf('Using Kp = %s, Kd = %s, Ki = %s from problem_1.m\n', mat2str(Kp', 3), mat2str(Kd', 3), mat2str(Ki', 3));
 check_gains(Kp, Kd);
 
 %% Settings
@@ -43,6 +45,7 @@ robot = robot_start(q_start, p);
 
 %% Control loop
 sat_count = zeros(4, 1);
+e_int = zeros(4, 1);         % integral of e
 t0 = tic;
 try
     for k = 1:N
@@ -54,7 +57,9 @@ try
         q_dot_real(:, k)   = deg2rad(readings(2, :))';
         current_real(:, k) = readings(3, :)' / 1000;
 
-        tau = inverse_controller(q_real(:,k), q_dot_real(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf_ctrl);
+        if k > 1, h = time(k) - time(k-1); else, h = 0; end
+        e_int = e_int + (q_des - q_real(:,k))*h;
+        tau = inverse_controller(q_real(:,k), q_dot_real(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf_ctrl, Ki, e_int);
         tau = max(min(tau, tau_max), -tau_max);
         tau_k(:, k) = tau;
         robot.writeCurrents(torque_to_current(tau') * 1000);
