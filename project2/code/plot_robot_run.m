@@ -30,7 +30,7 @@ titles = {'Joint position', 'Joint velocity', 'Tracking error', 'Torque'};
 [~, name] = fileparts(log_file);
 
 for f = 1:4
-    figure('Name', [name ' - ' titles{f}]);
+    figure('Theme', 'light', 'Name', [name ' - ' titles{f}]);
     for i = 1:4
         subplot(2, 2, i); hold on; grid on;
         plot(t, data{f}(i, :), 'b', 'LineWidth', 1.5);
@@ -48,7 +48,7 @@ for f = 1:4
         end
         if have_sim
             sim_data = {S.q, S.q_dot, S.q_des - S.q, S.tau_k};
-            plot(S.t, sim_data{f}(i, :), 'g', 'LineWidth', 1.0);
+            plot(S.t, sim_data{f}(i, :), 'Color', [0 0.6 0], 'LineWidth', 1.0);
             leg = [leg, {'simulation'}];
         end
         legend(leg, 'Location', 'best');
@@ -58,7 +58,7 @@ for f = 1:4
     sgtitle(name, 'Interpreter', 'none');
 end
 
-figure('Name', [name ' - sample time']);
+figure('Theme', 'light', 'Name', [name ' - sample time']);
 plot(t, L.dt, '.'); grid on;
 xlabel('t [s]'); ylabel('dt [s]'); title('Achieved sample time');
 

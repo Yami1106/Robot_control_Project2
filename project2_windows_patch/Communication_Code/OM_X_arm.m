@@ -65,10 +65,19 @@ classdef OM_X_arm < handle
                 self.motors = [self.motors; DX_XM430_W350(self.motorIDs(i), self.deviceName, self.port_num)];
             end
 
-            % Create Gripper and set operating mode/torque
-            self.gripper = DX_XM430_W350(self.gripperID, self.deviceName, self.port_num);
-            self.gripper.setOperatingMode('p');
-            self.gripper.toggleTorque(true);
+            % Create Gripper and set operating mode/torque.
+            % The gripper (ID 15) is not used by the project scripts, so a gripper
+            % that does not answer only gives a warning instead of stopping here.
+            try
+                self.gripper = DX_XM430_W350(self.gripperID, self.deviceName, self.port_num);
+                self.gripper.setOperatingMode('p');
+                self.gripper.toggleTorque(true);
+            catch err
+                warning('Gripper (ID %d) did not answer: %s. Continuing without it.', ...
+                        self.gripperID, err.message);
+                clearPort(self.port_num);
+                self.gripper = [];
+            end
 
             enable = 1;
             disable = 0;

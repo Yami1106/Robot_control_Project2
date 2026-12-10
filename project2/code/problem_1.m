@@ -10,7 +10,8 @@ N = length(t);
 
 %% Gains
 Kp = [100; 63.5; 220; 1100];
-Kd = [8; 11; 20; 45];%2*sqrt(Kp);
+Kd = [8; 11; 30; 45];%2*sqrt(Kp);
+Ki = [1,15,500,850];            % integral gain
 
 %% Desired state (constant set point)
 q_des      = [0.50; -0.35; 0.30; 0.15];
@@ -21,12 +22,14 @@ q_ddot_des = zeros(4, 1);
 q     = zeros(4, N+1);
 q_dot = zeros(4, N+1);
 tau_k = zeros(4, N);
+e_int = zeros(4, 1);         % integral of e
 q(:, 1)     = [0.1; 0.1; 0.1; 0.0];
 q_dot(:, 1) = [0; 0; 0; 0];
 
 %% Main simulation loop
 for k = 1:N
-    tau_k(:, k) = inverse_controller(q(:,k), q_dot(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf);
+    e_int = e_int + (q_des - q(:,k))*t_sample;
+    tau_k(:, k) = inverse_controller(q(:,k), q_dot(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf, Ki, e_int);
 
     % RK4, torque held over the sample
     h  = t_sample;
@@ -52,4 +55,4 @@ fprintf('Final error e(tf) = %s rad\n', mat2str(q_des - q(:, end), 3));
 % Save (gains used by problem_1_robot.m)
 data_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data');
 if ~isfolder(data_dir), mkdir(data_dir); end
-save(fullfile(data_dir, 'problem_1_sim.mat'), 't', 'q', 'q_dot', 'tau_k', 'q_des', 'Kp', 'Kd');
+save(fullfile(data_dir, 'problem_1_sim.mat'), 't', 'q', 'q_dot', 'tau_k', 'q_des', 'Kp', 'Kd', 'Ki');

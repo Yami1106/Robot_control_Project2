@@ -10,10 +10,10 @@ t = 0:t_sample:tfin;
 N = length(t);
 
 %% Gains
-Kp = [100; 63.5; 220; 1100];
-Kd = [8; 11; 20; 45];
+Kp = [100; 50; 180; 1100];
+Kd = [8; 4; 30; 10];
 rho     = 5.0;    % robust term size [rad/s^2]
-epsilon = 0.001;  % boundary layer on ||z||
+epsilon = 0.05;   % boundary layer on ||z|| (0.001 chattered on the robot)
 
 %% Inertia mismatch (true M is 20% larger)
 M_scale = 1.2;
@@ -56,7 +56,7 @@ end
 q = q(:, 1:N);  q_dot = q_dot(:, 1:N);
 plot_results(t, q, q_dot, q_des, tau_k, 'Task 2: robust control (simulation)');
 
-figure('Name', 'Robust term w');
+figure('Theme', 'light', 'Name', 'Robust term w');
 plot(t, w_k, 'LineWidth', 1.2); grid on;
 xlabel('t [s]'); ylabel('w [rad/s^2]'); legend('w_1', 'w_2', 'w_3', 'w_4');
 title('Robust term w');

@@ -7,7 +7,7 @@ labels = {'q [rad]', 'q dot [rad/s]', 'e [rad]', '\tau [Nm]'};
 titles = {'Joint position', 'Joint velocity', 'Tracking error', 'Control torque'};
 
 for f = 1:4
-    figure('Name', [name ' - ' titles{f}]);
+    figure('Theme', 'light', 'Name', [name ' - ' titles{f}]);
     for i = 1:4
         subplot(2, 2, i); hold on; grid on;
         plot(t, data{f}(i, :), 'b', 'LineWidth', 1.5);
