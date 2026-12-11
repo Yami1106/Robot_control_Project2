@@ -1,7 +1,7 @@
 function [p, pf] = setup_project2()
 % Add repo folders to the path and load the identified model (p, pf).
 
-root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
 addpath(fullfile(root, 'generated_dynamics'));
 addpath(root);
 

@@ -1,6 +1,7 @@
 %% Task 2 (simulation): robust control
 % Controller uses nominal M(q); plant uses M_scale*M(q).
 clc, clear all, close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), 'helpers'));
 [p, pf] = setup_project2();
 
 %% Timing
@@ -12,8 +13,8 @@ N = length(t);
 %% Gains
 Kp = [100; 50; 180; 1100];
 Kd = [8; 4; 30; 10];
-rho     = 5.0;    % robust term size [rad/s^2]
-epsilon = 0.05;   % boundary layer on ||z|| (0.001 chattered on the robot)
+rho     = 5.0;    % size of robust term w [rad/s^2], rho >= ||eta||
+epsilon = 0.05;   % boundary layer on ||z||: w linear inside (0.001 chattered on the robot)
 
 %% Inertia mismatch (true M is 20% larger)
 M_scale = 1.2;
@@ -36,7 +37,11 @@ for k = 1:N
     [tau_k(:, k), w_k(:, k)] = robust_controller(q(:,k), q_dot(:,k), q_des, q_dot_des, q_ddot_des, ...
                                                  Kp, Kd, rho, epsilon, p, pf);
 
-    % RK4 with true inertia M_scale*M
+    % Plant with the true inertia M_true = M_scale*M(q):
+    %   M_true*q_ddot = tau - C(q, q_dot)*q_dot - g(q) - Fv*q_dot
+    %   state s = [q; q_dot],  s_dot = f(s) = [q_dot; q_ddot]
+    % RK4 over one sample h with tau held constant:
+    %   s(k+1) = s(k) + h/6*(k1 + 2*k2 + 2*k3 + k4)
     h  = t_sample;
     xk = [q(:,k); q_dot(:,k)];
     f = @(x) [ x(5:8);

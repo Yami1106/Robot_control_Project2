@@ -1,6 +1,7 @@
 %% Task 1 on the robot: inverse dynamics control
 % Gains are loaded from problem_1.m (run problem_1 first).
 clc, clear all, close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), 'helpers'));
 [p, pf] = setup_project2();
 data_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data');
 
@@ -58,10 +59,11 @@ try
         current_real(:, k) = readings(3, :)' / 1000;
 
         if k > 1, h = time(k) - time(k-1); else, h = 0; end
-        e_int = e_int + (q_des - q_real(:,k))*h;
+        e_int = e_int + (q_des - q_real(:,k))*h;   % integral of e: e_int += e*h (h = measured sample time)
         tau = inverse_controller(q_real(:,k), q_dot_real(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf_ctrl, Ki, e_int);
         tau = max(min(tau, tau_max), -tau_max);
         tau_k(:, k) = tau;
+        % Motor current from torque: I = k*tau [A] (torque_to_current), x1000 -> mA
         robot.writeCurrents(torque_to_current(tau') * 1000);
 
         % Safety stop

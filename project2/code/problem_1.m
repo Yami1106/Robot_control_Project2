@@ -1,5 +1,6 @@
 %% Task 1 (simulation): inverse dynamics control
 clc, clear all, close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), 'helpers'));
 [p, pf] = setup_project2();
 
 %% Timing
@@ -28,10 +29,13 @@ q_dot(:, 1) = [0; 0; 0; 0];
 
 %% Main simulation loop
 for k = 1:N
-    e_int = e_int + (q_des - q(:,k))*t_sample;
+    e_int = e_int + (q_des - q(:,k))*t_sample;   % integral of e: e_int += e*h
     tau_k(:, k) = inverse_controller(q(:,k), q_dot(:,k), q_des, q_dot_des, q_ddot_des, Kp, Kd, p, pf, Ki, e_int);
 
-    % RK4, torque held over the sample
+    % Plant: M(q)*q_ddot = tau - C(q, q_dot)*q_dot - g(q) - Fv*q_dot
+    %   state s = [q; q_dot],  s_dot = f(s) = [q_dot; q_ddot]
+    % RK4 over one sample h with tau held constant:
+    %   s(k+1) = s(k) + h/6*(k1 + 2*k2 + 2*k3 + k4)
     h  = t_sample;
     xk = [q(:,k); q_dot(:,k)];
     f = @(x) [ x(5:8);

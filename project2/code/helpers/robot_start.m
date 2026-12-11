@@ -2,7 +2,7 @@ function robot = robot_start(q_start, p)
 % Connect, move to q_start in position mode, switch to current mode.
 
 %% Windows connection (patched classes first on the path)
-root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+root = fullfile(fileparts(mfilename('fullpath')), '..', '..', '..');
 addpath(fullfile(root, 'Communication_Code'));
 addpath(fullfile(root, 'project2_windows_patch', 'Communication_Code'), '-begin');
 setenv('DXL_SDK_ROOT', 'C:\DynamixelSDK');

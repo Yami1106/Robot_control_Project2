@@ -1,6 +1,7 @@
 %% Task 2 on the robot: robust control
 % Gains are loaded from problem_2.m (run problem_2 first).
 clc, clear all, close all;
+addpath(fullfile(fileparts(mfilename('fullpath')), 'helpers'));
 [p, pf] = setup_project2();
 data_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data');
 
@@ -62,6 +63,7 @@ try
                                              Kp, Kd, rho, epsilon, p, pf_ctrl);
         tau = max(min(tau, tau_max), -tau_max);
         tau_k(:, k) = tau;
+        % Motor current from torque: I = k*tau [A] (torque_to_current), x1000 -> mA
         robot.writeCurrents(torque_to_current(tau') * 1000);
 
         % Safety stop
