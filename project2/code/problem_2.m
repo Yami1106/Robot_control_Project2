@@ -73,3 +73,6 @@ data_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data');
 if ~isfolder(data_dir), mkdir(data_dir); end
 save(fullfile(data_dir, 'problem_2_sim.mat'), 't', 'q', 'q_dot', 'tau_k', 'w_k', 'q_des', 'Kp', 'Kd', ...
      'rho', 'epsilon', 'M_scale');
+
+%% Arm animation (3D model replaying q)
+animate_arm(t, q, q_des, p, 'Task 2 (simulation)');

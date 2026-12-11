@@ -80,7 +80,7 @@ try
 catch err
     % Save partial log, then stop
     save(fullfile(data_dir, ['problem_1_robot_CRASH_' datestr(now, 'yyyymmdd_HHMMSS') '.mat']), ...
-         'k', 'time', 'dt', 'q_real', 'q_dot_real', 'current_real', 'tau_k', 'q_des', 'Kp', 'Kd', 't_sample');
+         'k', 'time', 'dt', 'q_real', 'q_dot_real', 'current_real', 'tau_k', 'q_des', 'Kp', 'Kd', 'Ki', 't_sample');
     robot_stop(robot, p);
     rethrow(err);
 end
@@ -94,7 +94,7 @@ fprintf('Mean sample time %.4f s (max %.4f s)\n', mean(dt(dt > 0)), max(dt));
 
 log_file = fullfile(data_dir, ['problem_1_robot_' datestr(now, 'yyyymmdd_HHMMSS') '.mat']);
 save(log_file, 'time', 'dt', 'q_real', 'q_dot_real', 'current_real', 'tau_k', ...
-     'q_des', 'Kp', 'Kd', 'pf_ctrl', 't_sample');
+     'q_des', 'Kp', 'Kd', 'Ki', 'pf_ctrl', 't_sample');
 fprintf('Saved %s\n', log_file);
 
 %% Plots

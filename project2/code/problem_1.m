@@ -60,3 +60,6 @@ fprintf('Final error e(tf) = %s rad\n', mat2str(q_des - q(:, end), 3));
 data_dir = fullfile(fileparts(mfilename('fullpath')), '..', 'data');
 if ~isfolder(data_dir), mkdir(data_dir); end
 save(fullfile(data_dir, 'problem_1_sim.mat'), 't', 'q', 'q_dot', 'tau_k', 'q_des', 'Kp', 'Kd', 'Ki');
+
+%% Arm animation (3D model replaying q)
+animate_arm(t, q, q_des, p, 'Task 1 (simulation)');
